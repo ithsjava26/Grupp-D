@@ -1,5 +1,21 @@
 package se.iths;
 // Sparar och hämtar dokument från MongoDB
 
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
+import org.bson.Document;
+
+import java.util.Objects;
+
 public class DocumentRepository {
+    private final MongoCollection<Document> documentCollection;
+
+    public DocumentRepository(MongoCollection<Document> documentCollection) {
+        this.documentCollection = Objects.requireNonNull(documentCollection);
+        this.documentCollection.createIndex(
+                Indexes.ascending("path"),
+                new IndexOptions().unique(true)
+        );
+    }
 }
