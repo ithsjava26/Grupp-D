@@ -8,6 +8,8 @@ import org.bson.Document;
 
 import java.util.Objects;
 
+import static com.mongodb.client.model.Filters.eq;
+
 public class DocumentRepository {
     private final MongoCollection<Document> documentCollection;
 
@@ -17,5 +19,9 @@ public class DocumentRepository {
                 Indexes.ascending("path"),
                 new IndexOptions().unique(true)
         );
+    }
+
+    public Document findByPath(String path) {
+        return documentCollection.find(eq("path", path)).first();
     }
 }
