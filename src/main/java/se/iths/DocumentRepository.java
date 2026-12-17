@@ -4,6 +4,7 @@ package se.iths;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.ReplaceOptions;
 import org.bson.Document;
 
 import java.util.Objects;
@@ -23,5 +24,18 @@ public class DocumentRepository {
 
     public Document findByPath(String path) {
         return documentCollection.find(eq("path", path)).first();
+    }
+
+    public void save(Document document) {
+        String path = document.getString("path");
+        if (path == null || path.isBlank()) {
+            throw new IllegalArgumentException("Dokumentets sökväg får inte vara tom");
+        }
+
+        documentCollection.replaceOne(
+                eq("path", path),
+                document,
+                new ReplaceOptions().upsert(true)
+        );
     }
 }
