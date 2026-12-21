@@ -3,6 +3,7 @@ package se.iths;
 
 import com.mongodb.client.MongoCollection;
 import org.bson.Document;
+import java.util.Scanner;
 
 
 public class Main {
@@ -12,7 +13,24 @@ public class Main {
 
         try (MongoConnection connection = new MongoConnection(uri, databaseName)) {
             MongoCollection<Document> documents = connection.getDocuments();
-            // använd documents
+
+            SearchService searchService = new SearchService();
+
+            searchService.createTextIndex(documents);
+            System.out.println("Textindex är redo!");
+
+            Scanner sc = new Scanner(System.in);
+            System.out.println("Vad vill du söka efter?");
+            String query = sc.nextLine();
+
+            searchService.fullTextSearch(documents, query);
+
+
+
+
+
+
+
         }
     }
 }
