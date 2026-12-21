@@ -3,9 +3,7 @@ package se.iths;
 
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
-import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
-import org.bson.Document;
 
 public class MongoConnection implements AutoCloseable {
     private final MongoClient client;
@@ -16,8 +14,8 @@ public class MongoConnection implements AutoCloseable {
         this.database = client.getDatabase(databaseName);
     }
 
-    public MongoCollection<Document> getDocuments() {
-        return database.getCollection("documents");
+    public MongoDatabase getDatabase() {
+        return database;
     }
 
     @Override
