@@ -14,25 +14,7 @@ public class Main {
     static void main() {
         Scanner scanner = new Scanner(System.in);
 
-        System.out.print("Ange sökväg till en fil eller katalog: ");
-        if (!scanner.hasNextLine()) {
-            System.out.println("Ingen sökväg angavs.");
-            return;
-        }
-
-        String input = scanner.nextLine().trim();
-        if (input.isEmpty()) {
-            System.out.println("Sökvägen får inte vara tom.");
-            return;
-        }
-
-        Path inputPath;
-        try {
-            inputPath = Path.of(input);
-        } catch (InvalidPathException e) {
-            System.out.println("Ogiltig sökväg: " + e.getMessage());
-            return;
-        }
+        Path inputPath = readInputPath(scanner);
 
         String uri = "mongodb://localhost:27017";
         String databaseName = "GruppD";
@@ -53,23 +35,45 @@ public class Main {
             searchService.createTextIndex(documents);
             System.out.println("Textindex är redo!");
 
-            System.out.print("Vad vill du söka efter? ");
-            if (!scanner.hasNextLine()) {
-                System.out.println("Ingen sökfråga angavs.");
-                return;
-            }
-
-            String query = scanner.nextLine().trim();
-            if (query.isEmpty()) {
-                System.out.println("Sökfrågan får inte vara tom.");
-                return;
-            }
+            String query = readSearchQuery(scanner);
 
             searchService.fullTextSearch(documents, query);
         } catch (MongoException e) {
             System.out.println("Fel vid anslutning till MongoDB: " + e.getMessage());
         } catch (RuntimeException e) {
             System.out.println("Fel uppstod under körningen: " + e.getMessage());
+        }
+    }
+
+    private static Path readInputPath(Scanner scanner) {
+        while (true) {
+            System.out.print("Ange sökväg till en fil eller katalog: ");
+
+            String input = scanner.nextLine().trim();
+            if (input.isBlank()) {
+                System.out.println("Sökvägen får inte vara tom. Försök igen.");
+                continue;
+            }
+
+            try {
+                return Path.of(input);
+            } catch (InvalidPathException _) {
+                System.out.println("Ogiltig sökväg. Försök igen.");
+            }
+        }
+    }
+
+    private static String readSearchQuery(Scanner scanner) {
+        while (true) {
+            System.out.print("Vad vill du söka efter? ");
+
+            String query = scanner.nextLine().trim();
+            if (query.isBlank()) {
+                System.out.println("Sökfrågan får inte vara tom. Försök igen.");
+                continue;
+            }
+
+            return query;
         }
     }
 }
