@@ -2,6 +2,7 @@ package se.iths;
 // Sparar och hämtar dokument från MongoDB
 
 import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.ReplaceOptions;
@@ -14,12 +15,17 @@ import static com.mongodb.client.model.Filters.eq;
 public class DocumentRepository {
     private final MongoCollection<Document> documentCollection;
 
-    public DocumentRepository(MongoCollection<Document> documentCollection) {
-        this.documentCollection = Objects.requireNonNull(documentCollection);
+    public DocumentRepository(MongoDatabase database) {
+        Objects.requireNonNull(database);
+        this.documentCollection = database.getCollection("documents");
         this.documentCollection.createIndex(
                 Indexes.ascending("path"),
                 new IndexOptions().unique(true)
         );
+    }
+
+    public MongoCollection<Document> getDocuments() {
+        return documentCollection;
     }
 
     public Document findByPath(String path) {
