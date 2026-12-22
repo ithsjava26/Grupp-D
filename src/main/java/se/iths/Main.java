@@ -18,12 +18,12 @@ public class Main {
         String databaseName = "GruppD";
 
         // Ansluter till både MongoDB och Redis
-        try (MongoConnection connection = new MongoConnection(uri, databaseName);
+        try (MongoConnection mongoConnection = new MongoConnection(uri, databaseName);
              Jedis jedis = RedisConnection.connect()) {
 
-            MongoCollection<Document> documents = connection.getDocuments();
             // Skapar objekt för dokumenthantering och filimport
-            DocumentRepository documentRepository = new DocumentRepository(documents);
+            DocumentRepository documentRepository = new DocumentRepository(mongoConnection.getDatabase());
+            MongoCollection<Document> documents = documentRepository.getDocuments();
             FileImportService fileImportService = new FileImportService(documentRepository);
 
             SearchService searchService = new SearchService();
