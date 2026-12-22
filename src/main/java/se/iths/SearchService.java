@@ -11,7 +11,9 @@ import com.mongodb.client.model.Projections;
 
 public class SearchService {
 
-    public void fullTextSearch(MongoCollection<Document> collection, String query) {
+    public String fullTextSearch(MongoCollection<Document> collection, String query) {
+
+        StringBuilder result = new StringBuilder();
 
        /* for (Document document : collection.find(Filters.text(query))) {
             System.out.println(document.getString("filename"));
@@ -22,8 +24,8 @@ public class SearchService {
                 .projection(Projections.metaTextScore("score"))
                 .sort(Sorts.metaTextScore("score"))) {
 
-            System.out.println(document.getString("filename"));
-            System.out.println(document.getDouble("score"));
+            result.append(document.getString("filename")).append("\n");
+            result.append(document.getDouble("score")).append("\n");
 
             String content = document.getString("content");
             // String snippet = content.substring(0, Math.min(200, content.length()));
@@ -39,8 +41,10 @@ public class SearchService {
 
             String snippet = content.substring(start, end);
 
-            System.out.println(snippet);
+            result.append(snippet).append("\n\n");
         }
+
+        return result.toString();
     }
 
 
