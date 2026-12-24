@@ -30,6 +30,8 @@ public class CacheService {
     public void invalidateCache() {
         Set<String> keys = jedis.keys("gruppd:fulltext:*");
 
+        keys.addAll(jedis.keys("gruppd:vector:*"));
+
         for (String key : keys) {
             delete(key);
         }
