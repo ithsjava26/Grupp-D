@@ -24,29 +24,49 @@ public class VectorSearchService {
     }
 
     // documentId = id för dokumentet (så vi vet vilka chunks som hör ihop).
-    // Gamla chunks för samma dokument tas bort först, så det går bra att köra igen när en fil ändrats.
-    public int storeChunks(Object documentId, String filename, String text) {
-        deleteChunks(documentId);
+    // Gamla chunks tas bort först när nya embeddings har genererats.
+// Dokumentets hash sparas för att undvika onödig vektorisering.
+    public int storeChunks(Object documentId, String filename,
+                           String text, String hash) {
 
         List<String> parts = chunkService.chunk(text);
+
         if (parts.isEmpty()) {
+            deleteChunks(documentId);
             return 0;
         }
 
         List<List<Double>> vectors = embeddingService.embed(parts);
 
         List<Document> docs = new ArrayList<>();
+
         for (int i = 0; i < parts.size(); i++) {
             docs.add(new Document("documentId", documentId)
                     .append("filename", filename)
                     .append("chunkIndex", i)
                     .append("text", parts.get(i))
                     .append("embedding", vectors.get(i))
-                    .append("model", EmbeddingService.MODEL));
+                    .append("model", EmbeddingService.MODEL)
+                    .append("hash", hash));
         }
+
+        deleteChunks(documentId);
         chunks.insertMany(docs);
+
         return docs.size();
     }
+
+
+    // Kontrollerar om dokumentet redan har aktuella chunks
+    public boolean hasCurrentChunks(Object documentId, String hash) {
+
+        return chunks.countDocuments(Filters.and(
+                Filters.eq("documentId", documentId),
+                Filters.eq("hash", hash),
+                Filters.eq("model", EmbeddingService.MODEL)
+        )) > 0;
+    }
+
 
     public void deleteChunks(Object documentId) {
         chunks.deleteMany(Filters.eq("documentId", documentId));
