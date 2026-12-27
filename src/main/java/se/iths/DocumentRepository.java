@@ -22,6 +22,9 @@ public class DocumentRepository {
                 Indexes.ascending("path"),
                 new IndexOptions().unique(true)
         );
+        this.documentCollection.createIndex(
+                Indexes.ascending("hash")
+        );
     }
 
     public MongoCollection<Document> getDocuments() {
@@ -30,6 +33,10 @@ public class DocumentRepository {
 
     public Document findByPath(String path) {
         return documentCollection.find(eq("path", path)).first();
+    }
+
+    public Document findByHash(String hash) {
+        return documentCollection.find(eq("hash", hash)).first();
     }
 
     public void save(Document document) {
