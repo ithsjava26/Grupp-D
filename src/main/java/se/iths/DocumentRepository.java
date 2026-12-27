@@ -22,6 +22,9 @@ public class DocumentRepository {
                 Indexes.ascending("path"),
                 new IndexOptions().unique(true)
         );
+        this.documentCollection.createIndex(
+                Indexes.ascending("hash")
+        );
     }
 
     public MongoCollection<Document> getDocuments() {
