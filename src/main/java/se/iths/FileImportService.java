@@ -123,6 +123,13 @@ public class FileImportService {
                         "Innehållet är oförändrat. Ingen uppdatering behövdes.");
             }
 
+            Document duplicate = documentRepository.findByHash(hash);
+            if (duplicate != null && !canonicalPath.equals(duplicate.getString("path"))) {
+                return new ImportResult(canonicalPath, Status.DUPLICATE,
+                        "Samma innehåll finns redan i " + duplicate.getString("path")
+                                + ". Filen importerades inte.");
+            }
+
             ObjectId id;
             if (existing == null) {
                 id = new ObjectId();
@@ -180,6 +187,7 @@ public class FileImportService {
         IMPORTED,
         UPDATED,
         UNCHANGED,
+        DUPLICATE,
         EMPTY,
         UNSUPPORTED,
         FAILED
