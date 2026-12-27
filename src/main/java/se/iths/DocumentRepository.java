@@ -32,6 +32,10 @@ public class DocumentRepository {
         return documentCollection.find(eq("path", path)).first();
     }
 
+    public Document findByHash(String hash) {
+        return documentCollection.find(eq("hash", hash)).first();
+    }
+
     public void save(Document document) {
         String path = document.getString("path");
         if (path == null || path.isBlank()) {
